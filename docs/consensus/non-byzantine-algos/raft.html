@@ -336,6 +336,7 @@
           clearInterval(this.hbInterval);
           return;
         }
+        if (isPaused) return;
         broadcast(this, 'AppendEntries', { 
           term: this.currentTerm, 
           leaderId: this.id,
@@ -349,6 +350,10 @@
         
         // Class
         this.el.className = `node ${this.state}`;
+        
+        // State label
+        const stateEl = this.el.querySelector('.node-state');
+        if (stateEl) stateEl.innerText = this.state;
         
         // Term
         this.el.querySelector('.node-term').innerText = `Term: ${this.currentTerm}`;
@@ -373,14 +378,14 @@
 
     function broadcast(sender, type, data) {
       nodes.forEach(n => {
-        if (n.id !== sender.id) {
+        if (n.id !== sender.id && n.state !== 'offline') {
           sendPacket(sender, n, type, data);
         }
       });
     }
 
     function sendPacket(fromNode, toNode, type, data) {
-      if (fromNode.state === 'offline') return;
+      if (fromNode.state === 'offline' || toNode.state === 'offline') return;
 
       const stage = document.getElementById('stage');
       const pkt = document.createElement('div');
